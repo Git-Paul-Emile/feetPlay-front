@@ -23,6 +23,7 @@ import imgImage17 from "figma:asset/275df41f1998ac5cd6aedaf66f372364c7dc51c8.png
 import imgImage18 from "figma:asset/ec899bdbbbe994047f36c763e04f1455d001377c.png";
 import imgImage19 from "figma:asset/75045cfe4cb9a585ca1b0274032b51485c28f5f7.png";
 import imgImage20 from "figma:asset/4fbcabd8a9fe9270a8dfafbfe0191ac3d1016beb.png";
+import { usePageMeta } from '../utils/seo';
 
 type EventDetailData = StreamingEvent & {
   reference?: string;
@@ -51,6 +52,12 @@ export function EventDetail() {
 
   const resolvedEvent = eventData;
   const event = resolvedEvent;
+  usePageMeta({
+    title: event?.title,
+    description: event?.description,
+    path: id ? `/event/${id}` : undefined,
+    image: event?.image,
+  });
 
   useEffect(() => {
     if (!id) return;

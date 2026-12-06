@@ -4,6 +4,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ChatButton } from './ChatButton';
 import { useAuth } from '../contexts/AuthContext';
+import { RouteMeta } from './RouteMeta';
 
 export function Layout() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -23,6 +24,7 @@ export function Layout() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a]">
+      <RouteMeta />
       <Navbar />
       <main>
         <Outlet />

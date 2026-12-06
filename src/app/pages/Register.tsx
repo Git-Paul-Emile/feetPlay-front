@@ -19,7 +19,9 @@ export function Register() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
-  const canChooseAdminRole = getBackendProviderMode() === 'express';
+  // Choix du rôle admin réservé aux environnements de test (le serveur le refuse sinon).
+  const canChooseAdminRole =
+    getBackendProviderMode() === 'express' && import.meta.env.VITE_ENABLE_ADMIN_SIGNUP === 'true';
 
   useEffect(() => {
     if (isLoading) return;

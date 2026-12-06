@@ -6,6 +6,7 @@ import { CreatorContentCard } from '../components/CreatorContentCard';
 import CreatorAPI from '../services/api/CreatorAPI';
 import { SubscriptionModal } from '../components/creator/SubscriptionModal';
 import { useAuth } from '../contexts/AuthContext';
+import { usePageMeta } from '../utils/seo';
 
 type ContentTab = 'videos' | 'podcasts' | 'autres';
 
@@ -17,6 +18,12 @@ export function CreatorDetail() {
   const [activeTab, setActiveTab] = useState<ContentTab>('videos');
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [showSubModal, setShowSubModal] = useState(false);
+  usePageMeta({
+    title: creator ? creator.channelName || creator.name : undefined,
+    description: creator?.bio,
+    path: id ? `/creator/${id}` : undefined,
+    image: creator?.avatar || creator?.coverImage,
+  });
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 

@@ -22,7 +22,9 @@ export function GoogleCompletion() {
   const [name, setName] = useState(googleName);
   const [phone, setPhone] = useState("");
   const [role, setRole] = useState<"viewer" | "admin">("viewer");
-  const canChooseAdminRole = getBackendProviderMode() === "express";
+  // Choix du rôle admin réservé aux environnements de test (le serveur le refuse sinon).
+  const canChooseAdminRole =
+    getBackendProviderMode() === "express" && import.meta.env.VITE_ENABLE_ADMIN_SIGNUP === "true";
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 

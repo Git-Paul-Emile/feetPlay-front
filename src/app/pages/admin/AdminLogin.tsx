@@ -142,7 +142,7 @@ export function AdminLogin() {
           transition={{ delay: 0.2 }}
           className="text-center text-white/40 text-xs mt-6 font-['Inter',sans-serif]"
         >
-          © 2025 FÉÉTI PLAY - Tous droits réservés
+          © {new Date().getFullYear()} Fééti, propulsé par Eroiste, Tous droits réservés.
         </motion.p>
       </div>
     </div>

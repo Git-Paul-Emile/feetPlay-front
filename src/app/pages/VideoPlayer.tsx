@@ -6,6 +6,7 @@ import { MuxPlayer } from "../components/MuxPlayer";
 import { SubscriptionModal } from "../components/creator/SubscriptionModal";
 import CreatorAPI, { type CreatorVideo } from "../services/api/CreatorAPI";
 import { useAuth } from "../contexts/AuthContext";
+import { usePageMeta } from '../utils/seo';
 
 type VideoData = CreatorVideo & {
   creator: { id: string; channelName: string; channelSlug: string; avatar: string | null };
@@ -26,6 +27,13 @@ export function VideoPlayer() {
   const [checkingAccess, setCheckingAccess] = useState(false);
   const [showSubModal, setShowSubModal] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
+  usePageMeta({
+    title: video?.title,
+    description: video?.description,
+    path: id ? `/video/${id}` : undefined,
+    image: video?.thumbnail ?? undefined,
+    type: 'article',
+  });
 
   useEffect(() => {
     if (!id) return;

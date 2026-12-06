@@ -67,7 +67,7 @@ export function Footer() {
         </nav>
         <div className="mt-6 text-center">
           <p className="font-['Inter',sans-serif] text-[#666666] text-xs">
-            © {currentYear} Fééti.io, propulsé par Eroiste, Tous droits réservés.
+            © {currentYear} Fééti, propulsé par Eroiste, Tous droits réservés.
           </p>
         </div>
       </div>

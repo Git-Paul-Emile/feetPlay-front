@@ -8,6 +8,7 @@ import { EventCard } from '../components/EventCard';
 import CreatorAPI from '../services/api/CreatorAPI';
 import { SubscriptionModal } from '../components/creator/SubscriptionModal';
 import { useAuth } from '../contexts/AuthContext';
+import { usePageMeta } from '../utils/seo';
 
 export function ChannelDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -19,6 +20,12 @@ export function ChannelDetail() {
   const [showSubModal, setShowSubModal] = useState(false);
   const [subscriptionPrice, setSubscriptionPrice] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  usePageMeta({
+    title: channel?.name,
+    description: channel?.description,
+    path: slug ? `/chaines/${slug}` : undefined,
+    image: channel?.logo ?? undefined,
+  });
 
   useEffect(() => {
     if (!slug) return;

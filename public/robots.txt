@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /signup
+Disallow: /profile
+Disallow: /favorites
+Disallow: /my-tickets
+Disallow: /watch-history
+Disallow: /subscriptions
+Disallow: /creator-dashboard
+Disallow: /creator/login
+Disallow: /creator/register
+Disallow: /creator/dashboard
+Disallow: /creator/videos
+Disallow: /creator/settings
+Disallow: /admin
+Disallow: /search
+
+Sitemap: https://www.feetiplay.com/sitemap.xml

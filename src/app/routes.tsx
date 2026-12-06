@@ -1,5 +1,6 @@
-import { lazy, Suspense, type ComponentType } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
+import { createBrowserRouter, Navigate, useLocation, type RouteObject } from 'react-router';
+import { adminSiteUrl, allowAdminArea, allowPublicArea } from './config/siteMode';
 import { Layout } from './components/Layout';
 
 // Pages chargées immédiatement (légères / critiques)
@@ -132,7 +133,8 @@ function AdminRedirect() {
   return <Navigate to="/admin/dashboard" replace />;
 }
 
-export const router = createBrowserRouter([
+// ── Espace public ─────────────────────────────────────────────────────────
+const publicRoutes: RouteObject[] = [
   {
     path: '/',
     Component: Layout,
@@ -201,7 +203,10 @@ export const router = createBrowserRouter([
       { path: 'settings',  Component: CreatorSettings },
     ],
   },
-  // ── Admin ────────────────────────────────────────────────────────────────
+];
+
+// ── Espace d'administration ─────────────────────────────────────────────────
+const adminRoutes: RouteObject[] = [
   {
     path: '/admin/login',
     Component: AdminLogin,
@@ -223,7 +228,30 @@ export const router = createBrowserRouter([
       { path: 'moderation',          Component: ModerationPage },
     ],
   },
-  // URL inconnue (ou ancien lien /signup) : retour propre au lieu de l'écran d'erreur brut
-  { path: '/signup', element: <Navigate to="/register" replace /> },
-  { path: '*', element: <Navigate to="/" replace /> },
+];
+
+/** Sur le site public, toute URL /admin renvoie vers le même chemin sur le domaine d'administration. */
+function RedirectToAdminSite() {
+  const location = useLocation();
+  const target = adminSiteUrl(`${location.pathname}${location.search}`);
+  useEffect(() => {
+    window.location.replace(target);
+  }, [target]);
+  return null;
+}
+
+/**
+ * Séparation public / administration par domaine (voir config/siteMode.ts) :
+ * www.feetiplay.com ne sert pas le back-office, admin.feetiplay.com ne sert que lui.
+ */
+export const router = createBrowserRouter([
+  ...(allowPublicArea ? publicRoutes : []),
+  ...(allowAdminArea ? adminRoutes : [{ path: '/admin/*', Component: RedirectToAdminSite }]),
+  ...(allowPublicArea
+    ? [
+        // URL inconnue (ou ancien lien /signup) : retour propre au lieu de l'écran d'erreur brut
+        { path: '/signup', element: <Navigate to="/register" replace /> },
+        { path: '*', element: <Navigate to="/" replace /> },
+      ]
+    : [{ path: '*', element: <Navigate to="/admin/dashboard" replace /> }]),
 ]);
