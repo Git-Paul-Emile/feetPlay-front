@@ -1,5 +1,5 @@
 import { legacyApiFetch } from "../legacyApi";
-import type { DigitalTicketData, StreamAccess, StreamingProvider, WatchHistoryEntry } from "../types";
+import type { DigitalTicketData, MuxTokenResponse, StreamAccess, StreamingProvider, WatchHistoryEntry } from "../types";
 
 export const expressStreamingProvider: StreamingProvider = {
   mode: "express",
@@ -43,6 +43,6 @@ export const expressStreamingProvider: StreamingProvider = {
   },
 
   getMuxToken(eventId: string) {
-    return legacyApiFetch<{ token: string | null; playbackId: string }>(`/streaming/mux-token/${eventId}`);
+    return legacyApiFetch<MuxTokenResponse>(`/streaming/mux-token/${eventId}`);
   },
 };

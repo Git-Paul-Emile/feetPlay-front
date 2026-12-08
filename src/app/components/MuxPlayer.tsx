@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import MuxPlayerElement from '@mux/mux-player-react';
 import StreamingAPI from '../services/api/StreamingAPI';
+import type { MuxPlaybackTokens } from '../services/backend/types';
 
 interface MuxPlayerProps {
   playbackId: string;
@@ -13,8 +14,8 @@ interface MuxPlayerProps {
   /** Fourni pour activer le watch history automatique */
   eventId?: string;
   eventTitle?: string;
-  /** Token signé Mux pour les playbackId en mode "signed" (contenu premium) */
-  muxToken?: string | null;
+  /** Jetons signés Mux (vidéo, affiche, aperçus) pour les playbackId en mode « signed » */
+  muxTokens?: MuxPlaybackTokens | null;
   onError?: (error: unknown) => void;
   onProgressUpdate?: (progress: number) => void;
 }
@@ -33,7 +34,7 @@ export function MuxPlayer({
   startTime,
   eventId,
   eventTitle,
-  muxToken,
+  muxTokens,
   onError,
   onProgressUpdate,
 }: MuxPlayerProps) {
@@ -114,8 +115,11 @@ export function MuxPlayer({
     );
   }
 
-  // Si un token signé est fourni, on l'utilise comme tokens.playback
-  const tokensProp = muxToken ? { playback: muxToken } : undefined;
+  // Un jeton par type de requête : sans les jetons affiche/aperçus, l'image et la prévisualisation
+  // d'un flux signé ne se chargent pas.
+  const tokensProp = muxTokens
+    ? { playback: muxTokens.playback, thumbnail: muxTokens.thumbnail, storyboard: muxTokens.storyboard }
+    : undefined;
 
   return (
     <MuxPlayerElement

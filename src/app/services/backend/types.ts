@@ -237,7 +237,22 @@ export interface StreamingProvider {
   getWatchHistory(userId: string): Promise<WatchHistoryEntry[]>;
   updateWatchProgress(eventId: string, eventTitle: string, progress: number, duration: string): Promise<void>;
   clearWatchHistory(): Promise<void>;
-  getMuxToken(eventId: string): Promise<{ token: string | null; playbackId: string }>;
+  getMuxToken(eventId: string): Promise<MuxTokenResponse>;
+}
+
+/** Jetons de lecture d'un playbackId Mux signé (vidéo, affiche, aperçus). */
+export interface MuxPlaybackTokens {
+  playback: string;
+  thumbnail: string;
+  storyboard: string;
+}
+
+export interface MuxTokenResponse {
+  /** Jeton vidéo seul (compatibilité). */
+  token: string | null;
+  /** null quand les flux sont publics (développement). */
+  tokens?: MuxPlaybackTokens | null;
+  playbackId: string;
 }
 
 export interface Feeti2IntegrationProvider {

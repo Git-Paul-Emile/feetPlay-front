@@ -84,7 +84,14 @@ export interface CreatorStats {
 export interface Notification {
   id: string;
   userId: string;
-  type: 'subscription_confirmed' | 'renewal_reminder' | 'payment_failed' | 'new_content' | 'price_change';
+  type:
+    | 'subscription_confirmed'
+    | 'renewal_reminder'
+    | 'payment_failed'
+    | 'new_content'
+    | 'price_change'
+    | 'event_live'
+    | 'replay_ready';
   title: string;
   message: string;
   read: boolean;

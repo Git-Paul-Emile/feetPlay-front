@@ -174,6 +174,6 @@ export const firebaseStreamingProvider: StreamingProvider = {
     if (!access.hasAccess || !access.streamUrl) {
       throw new Error("Acces refuse");
     }
-    return { token: null, playbackId: access.streamUrl };
+    return { token: null, tokens: null, playbackId: access.streamUrl };
   },
 };

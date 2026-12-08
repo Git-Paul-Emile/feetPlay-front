@@ -1,5 +1,5 @@
 import { backendGateway } from "../backend/gateway";
-import type { DigitalTicketData, StreamAccess, WatchHistoryEntry } from "../backend/types";
+import type { DigitalTicketData, MuxTokenResponse, StreamAccess, WatchHistoryEntry } from "../backend/types";
 
 const StreamingAPI = {
   checkAccess(eventId: string, userId: string): Promise<StreamAccess> {
@@ -40,7 +40,7 @@ const StreamingAPI = {
     return backendGateway.streaming.clearWatchHistory();
   },
 
-  getMuxToken(eventId: string): Promise<{ token: string | null; playbackId: string }> {
+  getMuxToken(eventId: string): Promise<MuxTokenResponse> {
     return backendGateway.streaming.getMuxToken(eventId);
   },
 };

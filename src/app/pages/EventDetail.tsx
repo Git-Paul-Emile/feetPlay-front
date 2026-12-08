@@ -24,6 +24,7 @@ import imgImage18 from "figma:asset/ec899bdbbbe994047f36c763e04f1455d001377c.png
 import imgImage19 from "figma:asset/75045cfe4cb9a585ca1b0274032b51485c28f5f7.png";
 import imgImage20 from "figma:asset/4fbcabd8a9fe9270a8dfafbfe0191ac3d1016beb.png";
 import { usePageMeta } from '../utils/seo';
+import type { MuxPlaybackTokens } from '../services/backend/types';
 
 type EventDetailData = StreamingEvent & {
   reference?: string;
@@ -47,7 +48,7 @@ export function EventDetail() {
   const [watchLoading, setWatchLoading] = useState(false);
   const [watchError, setWatchError] = useState<string | null>(null);
   const [muxPlaybackId, setMuxPlaybackId] = useState<string | null>(null);
-  const [muxToken, setMuxToken] = useState<string | null>(null);
+  const [muxTokens, setMuxTokens] = useState<MuxPlaybackTokens | null>(null);
   const [watchStartTime, setWatchStartTime] = useState<number | undefined>(undefined);
 
   const resolvedEvent = eventData;
@@ -92,7 +93,7 @@ export function EventDetail() {
   const clearWatchState = () => {
     setIsWatchOpen(false);
     setMuxPlaybackId(null);
-    setMuxToken(null);
+    setMuxTokens(null);
     setWatchLoading(false);
   };
 
@@ -192,9 +193,9 @@ export function EventDetail() {
     setWatchError(null);
 
     try {
-      const { token, playbackId } = await StreamingAPI.getMuxToken(resolvedEvent.id);
+      const { tokens, playbackId } = await StreamingAPI.getMuxToken(resolvedEvent.id);
       setMuxPlaybackId(playbackId);
-      setMuxToken(token);
+      setMuxTokens(tokens ?? null);
       setIsWatchOpen(true);
     } catch (error: any) {
       const message =
@@ -486,7 +487,7 @@ export function EventDetail() {
 
               <MuxPlayer
                 playbackId={muxPlaybackId}
-                muxToken={muxToken}
+                muxTokens={muxTokens}
                 streamType={event.isLive ? 'live' : 'on-demand'}
                 title={event.title}
                 poster={event.image}

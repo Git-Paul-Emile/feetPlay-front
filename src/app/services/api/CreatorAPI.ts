@@ -1,4 +1,5 @@
 import { fetchWithApiFallback } from "../../utils/serviceConfig";
+import type { MuxPlaybackTokens } from '../backend/types';
 
 // Utilisez une clé différente pour éviter d'écraser le token viewer
 export const CREATOR_TOKEN_KEY = "feetiplay_creator_token";
@@ -238,7 +239,9 @@ const CreatorAPI = {
     return body.data;
   },
 
-  async checkVideoAccess(videoId: string): Promise<{ hasAccess: boolean; reason: string }> {
+  async checkVideoAccess(
+    videoId: string,
+  ): Promise<{ hasAccess: boolean; reason: string; muxTokens?: MuxPlaybackTokens | null }> {
     // Le jeton de l'utilisateur est ajouté automatiquement par fetchWithApiFallback
     const response = await fetchWithApiFallback(`/creators/videos/${videoId}/access`);
     const body = await response.json().catch(() => ({ message: "Erreur serveur" }));

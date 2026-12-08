@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
+import { legacyApiFetch } from '../services/backend/legacyApi';
 import {
   UserSubscription,
   SubscriptionPlan,
@@ -38,6 +39,9 @@ interface SubscriptionContextType {
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
 
+/** Rafraîchissement des notifications serveur (direct d'un favori, replay disponible). */
+const NOTIFICATIONS_REFRESH_MS = 60_000;
+
 
 
 export function SubscriptionProvider({ children }: { children: ReactNode }) {
@@ -60,6 +64,30 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
   // Abonnements réels du spectateur (persistés côté serveur)
   const { user } = useAuth();
+
+  // Notifications personnelles enregistrées côté serveur (direct et replay des événements favoris).
+  const [serverNotifications, setServerNotifications] = useState<Notification[]>([]);
+  useEffect(() => {
+    if (!user) {
+      setServerNotifications([]);
+      return;
+    }
+    let cancelled = false;
+    const load = () =>
+      legacyApiFetch<{ notifications: Notification[] }>('/notifications')
+        .then((data) => {
+          if (!cancelled) setServerNotifications(data.notifications);
+        })
+        .catch(() => {
+          // Centre de notifications non bloquant : on garde la dernière liste connue.
+        });
+    load();
+    const interval = window.setInterval(load, NOTIFICATIONS_REFRESH_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [user?.id]);
   const loadMySubscriptions = async () => {
     if (!user) { setUserSubscriptions([]); setPayments([]); return; }
     try {
@@ -245,12 +273,26 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   };
 
   const markNotificationAsRead = (notificationId: string) => {
+    if (serverNotifications.some(notif => notif.id === notificationId)) {
+      setServerNotifications(prev =>
+        prev.map(notif => (notif.id === notificationId ? { ...notif, read: true } : notif))
+      );
+      legacyApiFetch(`/notifications/${encodeURIComponent(notificationId)}/read`, { method: 'PATCH' }).catch(() => {
+        // Échec réseau : la notification sera de nouveau marquée non lue au prochain rafraîchissement.
+      });
+      return;
+    }
     setNotifications(prev =>
       prev.map(notif =>
         notif.id === notificationId ? { ...notif, read: true } : notif
       )
     );
   };
+
+  // Notifications locales (session) et serveur, les plus récentes d'abord.
+  const allNotifications = [...serverNotifications, ...notifications].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
 
   const getCreatorStats = (creatorId: string): CreatorStats | undefined => {
     return creatorStats.get(creatorId);
@@ -292,7 +334,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     subscriptionPlans,
     exclusiveContents,
     payments,
-    notifications,
+    notifications: allNotifications,
     creatorStats,
     subscribe,
     cancelSubscription,

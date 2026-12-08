@@ -7,6 +7,7 @@ import { SubscriptionModal } from "../components/creator/SubscriptionModal";
 import CreatorAPI, { type CreatorVideo } from "../services/api/CreatorAPI";
 import { useAuth } from "../contexts/AuthContext";
 import { usePageMeta } from '../utils/seo';
+import type { MuxPlaybackTokens } from "../services/backend/types";
 
 type VideoData = CreatorVideo & {
   creator: { id: string; channelName: string; channelSlug: string; avatar: string | null };
@@ -27,6 +28,7 @@ export function VideoPlayer() {
   const [checkingAccess, setCheckingAccess] = useState(false);
   const [showSubModal, setShowSubModal] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [muxTokens, setMuxTokens] = useState<MuxPlaybackTokens | null>(null);
   usePageMeta({
     title: video?.title,
     description: video?.description,
@@ -53,6 +55,7 @@ export function VideoPlayer() {
     CreatorAPI.checkVideoAccess(id)
       .then((res) => {
         setHasAccess(res.hasAccess);
+        setMuxTokens(res.muxTokens ?? null);
         setAccessReason(res.reason);
         if (res.reason === "subscription") setIsSubscribed(true);
 
@@ -162,8 +165,10 @@ export function VideoPlayer() {
                 // On utilise le composant MuxPlayer si streamUrl est un playbackId
                 <MuxPlayer
                   playbackId={video.streamUrl}
+                  streamType={video.isLive ? 'live' : 'on-demand'}
                   title={video.title}
                   startTime={0}
+                  muxTokens={muxTokens}
                 />
               ) : (
                 <video
