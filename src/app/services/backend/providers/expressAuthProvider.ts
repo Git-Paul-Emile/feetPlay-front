@@ -39,6 +39,35 @@ const PENDING_GOOGLE_TOKEN_KEY = "feetiplay_google_pending_token";
 const PENDING_GOOGLE_NAME_KEY = "feetiplay_google_pending_name";
 const PENDING_GOOGLE_REDIRECT_KEY = "feetiplay_google_redirect_pending";
 
+type ProfileOutcome =
+  | { kind: "ok"; user: AuthUser }
+  | { kind: "rejected" } // 401 / 403 / 404 : la session n'est plus valable
+  | { kind: "unavailable" }; // réseau, 5xx, back en cours de réveil
+
+const PROFILE_RETRY_DELAYS_MS = [2000, 5000, 10000, 20000];
+
+/**
+ * Restaure le profil après un rechargement de page.
+ * Ne déconnecte que si le serveur refuse explicitement la session. Une panne temporaire
+ * (back Render qui se réveille, coupure réseau) est réessayée au lieu de déconnecter.
+ */
+async function loadProfileWithRetry(): Promise<ProfileOutcome> {
+  for (let attempt = 0; attempt <= PROFILE_RETRY_DELAYS_MS.length; attempt++) {
+    try {
+      const user = await AuthAPI.getMe();
+      return { kind: "ok", user };
+    } catch (e) {
+      if (e instanceof ApiError && [401, 403, 404].includes(e.status)) {
+        return { kind: "rejected" };
+      }
+      const delay = PROFILE_RETRY_DELAYS_MS[attempt];
+      if (delay === undefined) break;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  return { kind: "unavailable" };
+}
+
 export const expressAuthProvider: AuthProvider = {
   mode: "express",
 
@@ -49,24 +78,25 @@ export const expressAuthProvider: AuthProvider = {
         return;
       }
 
-      try {
-        const user = await expressAuthProvider.getCurrentProfile();
-        if (user) {
-          await listener(user);
-          return;
-        }
+      const outcome = await loadProfileWithRetry();
 
-        // Session Firebase orpheline (pas de profil backend) — libère la page login
-        window.localStorage.removeItem("accessToken");
-        window.localStorage.removeItem("feetiplay_token");
-        await signOut(auth);
-        await listener(null);
-      } catch {
-        window.localStorage.removeItem("accessToken");
-        window.localStorage.removeItem("feetiplay_token");
-        await signOut(auth).catch(() => undefined);
-        await listener(null);
+      if (outcome.kind === "ok") {
+        await listener(outcome.user);
+        return;
       }
+
+      if (outcome.kind === "unavailable") {
+        // Serveur injoignable (réveil du back, réseau) : on garde la session Firebase.
+        // L'utilisateur n'est pas déconnecté ; la session sera restaurée à la prochaine tentative.
+        await listener(null);
+        return;
+      }
+
+      // Le serveur a répondu « non autorisé / profil inconnu » : session orpheline, on la ferme.
+      window.localStorage.removeItem("accessToken");
+      window.localStorage.removeItem("feetiplay_token");
+      await signOut(auth).catch(() => undefined);
+      await listener(null);
     });
   },
 
