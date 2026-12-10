@@ -7,7 +7,7 @@ import type { StreamingEvent } from './EventsAPI';
 async function adminFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const res = await fetchWithApiFallback(`/api/admin${endpoint}`, { ...options, useAdminToken: true });
   const body = await res.json().catch(() => ({ message: 'Erreur serveur' }));
-  if (!res.ok) throw new Error(body.message ?? 'Erreur serveur');
+  if (!res.ok) throw Object.assign(new Error(body.message ?? 'Erreur serveur'), { status: res.status });
   return body.data as T;
 }
 

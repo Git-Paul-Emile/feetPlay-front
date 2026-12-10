@@ -17,6 +17,13 @@ const isAdminHost = configuredAdminHostname
 export const allowAdminArea = isAdminHost || import.meta.env.DEV;
 export const allowPublicArea = !isAdminHost || import.meta.env.DEV;
 
+/** URL d'un chemin du site public (www.). En développement local, les deux espaces partagent localhost. */
+export function publicSiteUrl(path: string): string {
+  if (import.meta.env.DEV) return path;
+  const base = currentHostname.replace(/^admin\./, '').replace(/^www\./, '');
+  return `https://www.${base}${path}`;
+}
+
 /** URL absolue d'un chemin sur le domaine d'administration. */
 export function adminSiteUrl(path: string): string {
   const hostname = configuredAdminHostname ?? `admin.${currentHostname.replace(/^www\./, '')}`;

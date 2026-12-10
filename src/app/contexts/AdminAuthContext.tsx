@@ -88,24 +88,27 @@ function normalizeAdmin(raw: AdminUser): AdminUser {
   };
 }
 
-export function AdminAuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AdminUser | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  useEffect(() => {
+function readStoredAdmin(): AdminUser | null {
+  try {
     const storedUser = localStorage.getItem(ADMIN_USER_KEY);
     const storedToken = localStorage.getItem(ADMIN_TOKEN_KEY);
-    if (!storedUser || !storedToken) return;
+    if (!storedUser || !storedToken) return null;
+    return normalizeAdmin(JSON.parse(storedUser));
+  } catch {
+    localStorage.removeItem(ADMIN_USER_KEY);
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    return null;
+  }
+}
 
-    try {
-      const parsedUser = normalizeAdmin(JSON.parse(storedUser));
-      setUser(parsedUser);
-      setIsAuthenticated(true);
-    } catch {
-      localStorage.removeItem(ADMIN_USER_KEY);
-      localStorage.removeItem(ADMIN_TOKEN_KEY);
-      return;
-    }
+export function AdminAuthProvider({ children }: { children: ReactNode }) {
+  // La session est relue de façon synchrone dès le premier rendu : sinon l'écran d'administration
+  // voit « non connecté » pendant une fraction de seconde et renvoie vers la page de connexion.
+  const [user, setUser] = useState<AdminUser | null>(readStoredAdmin);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => readStoredAdmin() !== null);
+
+  useEffect(() => {
+    if (!readStoredAdmin()) return;
 
     AdminAPI.getMe()
       .then((freshUser) => {
@@ -114,7 +117,10 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         setIsAuthenticated(true);
         localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(normalized));
       })
-      .catch(() => {
+      .catch((error: { status?: number }) => {
+        // Panne réseau, back qui se réveille, erreur 5xx : on garde la session.
+        // On ne la ferme que si le serveur la refuse explicitement.
+        if (error?.status !== 401 && error?.status !== 403) return;
         setUser(null);
         setIsAuthenticated(false);
         localStorage.removeItem(ADMIN_USER_KEY);

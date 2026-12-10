@@ -4,6 +4,7 @@ import { Calendar, Copy, Eye, Radio, RefreshCw, Search, Square, Trash2 } from 'l
 import AdminAPI, { type AdminEventItem } from '../../services/api/AdminAPI';
 import { firebaseClientErrorToUserMessage } from '../../utils/firebaseUserFacingError';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
+import { publicSiteUrl } from '../../config/siteMode';
 
 type MuxResult = Awaited<ReturnType<typeof AdminAPI.createMuxLiveStream>>;
 
@@ -159,7 +160,7 @@ export function EventsManagement() {
                   <td className="px-5 py-4 text-white/60 text-sm">{event._count.tickets} ticket(s) - {event.price?.toLocaleString() ?? 0} {event.currency}</td>
                   <td className="px-5 py-4">
                     <div className="flex items-center justify-end gap-2">
-                      <a href={`/event/${event.id}`} className="p-2 rounded-lg bg-white/10 hover:bg-white/15 text-white" title="Voir"><Eye className="w-4 h-4" /></a>
+                      <a href={publicSiteUrl(`/event/${event.id}`)} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg bg-white/10 hover:bg-white/15 text-white" title="Voir"><Eye className="w-4 h-4" /></a>
                       {canEdit && (
                         <>
                           <button onClick={() => createMux(event)} disabled={actionId === event.id} className="p-2 rounded-lg bg-[#CDFF71]/10 hover:bg-[#CDFF71]/20 text-[#CDFF71] disabled:opacity-40" title="Créer le live Mux"><Radio className="w-4 h-4" /></button>
