@@ -4,6 +4,7 @@ import { Users, Search, Trash2, Shield, Eye, ChevronLeft, ChevronRight, UserCog,
 import AdminAPI, { type AdminAccountItem, type AdminRole, type AdminUserItem } from '../../services/api/AdminAPI';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import { firebaseClientErrorToUserMessage } from '../../utils/firebaseUserFacingError';
+import { useFeedback } from '../../components/FeedbackProvider';
 
 const ROLES = ['viewer', 'admin', 'super_admin'] as const;
 const ROLE_LABELS: Record<string, string> = {
@@ -28,6 +29,7 @@ const ADMIN_ROLE_LABELS: Record<AdminRole, string> = {
 
 export function UsersManagement() {
   const { user: currentAdmin, hasPermission } = useAdminAuth();
+  const { confirm, notify } = useFeedback();
   const canEdit   = hasPermission('manage_roles');
   const canDelete = hasPermission('manage_users');
   const canManageAdmins = hasPermission('manage_admins');
@@ -84,14 +86,20 @@ export function UsersManagement() {
   useEffect(() => { setPage(0); }, [search, roleFilter]);
 
   const handleDelete = async (user: AdminUserItem) => {
-    if (!confirm(`Supprimer ${user.name} (${user.email}) ?`)) return;
+    const confirmed = await confirm({
+      title: 'Supprimer cet utilisateur ?',
+      message: `${user.name} (${user.email}) sera supprimé définitivement.`,
+      confirmLabel: 'Supprimer',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
     setActionLoading(user.id);
     try {
       await AdminAPI.deleteUser(user.id);
       setUsers(prev => prev.filter(u => u.id !== user.id));
       setTotal(prev => prev - 1);
     } catch (err) {
-      alert(firebaseClientErrorToUserMessage(err, 'Impossible de supprimer cet utilisateur.'));
+      notify(firebaseClientErrorToUserMessage(err, 'Impossible de supprimer cet utilisateur.'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -105,7 +113,7 @@ export function UsersManagement() {
       setUsers(prev => prev.map(u => u.id === roleModal.id ? { ...u, role: newRole } : u));
       setRoleModal(null);
     } catch (err) {
-      alert(firebaseClientErrorToUserMessage(err, 'Impossible de modifier le rôle.'));
+      notify(firebaseClientErrorToUserMessage(err, 'Impossible de modifier le rôle.'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -137,20 +145,26 @@ export function UsersManagement() {
       const updated = await AdminAPI.updateAdminRole(admin.id, role);
       setAdmins(prev => prev.map(item => item.id === admin.id ? updated : item));
     } catch (err) {
-      alert(firebaseClientErrorToUserMessage(err, 'Impossible de modifier ce role admin.'));
+      notify(firebaseClientErrorToUserMessage(err, 'Impossible de modifier ce role admin.'), 'error');
     } finally {
       setActionLoading(null);
     }
   };
 
   const deleteAdmin = async (admin: AdminAccountItem) => {
-    if (!confirm(`Supprimer l'administrateur ${admin.name} ?`)) return;
+    const confirmed = await confirm({
+      title: 'Supprimer cet administrateur ?',
+      message: `Le compte de ${admin.name} sera supprimé et son accès au back-office sera immédiatement retiré.`,
+      confirmLabel: 'Supprimer',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
     setActionLoading(admin.id);
     try {
       await AdminAPI.deleteAdmin(admin.id);
       setAdmins(prev => prev.filter(item => item.id !== admin.id));
     } catch (err) {
-      alert(firebaseClientErrorToUserMessage(err, 'Impossible de supprimer cet administrateur.'));
+      notify(firebaseClientErrorToUserMessage(err, 'Impossible de supprimer cet administrateur.'), 'error');
     } finally {
       setActionLoading(null);
     }

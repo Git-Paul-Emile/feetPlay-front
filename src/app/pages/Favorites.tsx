@@ -6,9 +6,11 @@ import { EventPlayerModal } from '../components/EventPlayerModal';
 import { Heart, Trash2, Calendar, Filter, Heart as HeartIcon } from 'lucide-react';
 import { SortFilter, SortOption } from '../components/SortFilter';
 import { sortEvents } from '../utils/sortEvents';
+import { useFeedback } from '../components/FeedbackProvider';
 
 export function Favorites() {
   const { favorites, clearAllFavorites } = useFavorites();
+  const { confirm } = useFeedback();
   const [sortOption, setSortOption] = useState<SortOption>('date-desc');
   const [filterType, setFilterType] = useState<'all' | 'live' | 'upcoming' | 'free'>('all');
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
@@ -45,10 +47,14 @@ export function Favorites() {
     setIsPlayerOpen(true);
   };
 
-  const handleClearAll = () => {
-    if (confirm(`Êtes-vous sûr de vouloir supprimer tous vos ${favorites.length} favoris ?`)) {
-      clearAllFavorites();
-    }
+  const handleClearAll = async () => {
+    const confirmed = await confirm({
+      title: 'Vider vos favoris ?',
+      message: `Vos ${favorites.length} favoris seront retirés de la liste.`,
+      confirmLabel: 'Tout supprimer',
+      tone: 'danger',
+    });
+    if (confirmed) clearAllFavorites();
   };
 
   const sortedFavorites = getSortedAndFilteredFavorites();

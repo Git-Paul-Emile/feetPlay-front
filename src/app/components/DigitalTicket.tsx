@@ -3,6 +3,7 @@ import { X, Download, Share2, Check as CheckIcon } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import svgPaths from "../../imports/svg-z30khrsoqy";
 import { PurchaseData } from './PurchaseModal';
+import { useFeedback } from './FeedbackProvider';
 
 interface DigitalTicketProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ interface DigitalTicketProps {
 }
 
 export function DigitalTicket({ isOpen, onClose, purchaseData }: DigitalTicketProps) {
+  const { notify } = useFeedback();
   if (!purchaseData) return null;
 
   // Generate unique order ID
@@ -30,7 +32,7 @@ export function DigitalTicket({ isOpen, onClose, purchaseData }: DigitalTicketPr
 
   const handleDownload = () => {
     // In production, this would trigger a PDF download
-    alert('Fonctionnalité de téléchargement du ticket à venir !');
+    notify('Le téléchargement du ticket sera bientôt disponible.', 'info');
   };
 
   const handleShare = async () => {
@@ -44,7 +46,7 @@ export function DigitalTicket({ isOpen, onClose, purchaseData }: DigitalTicketPr
         console.log('Partage annulé');
       }
     } else {
-      alert('Fonctionnalité de partage non disponible sur ce navigateur');
+      notify('Le partage n\'est pas disponible sur ce navigateur.', 'error');
     }
   };
 

@@ -4,6 +4,7 @@ import { Bell, Send, Trash2, Info, AlertTriangle, Gift, Wrench } from 'lucide-re
 import AdminAPI, { type AdminNotificationItem, type SendNotificationInput } from '../../services/api/AdminAPI';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import { firebaseClientErrorToUserMessage } from '../../utils/firebaseUserFacingError';
+import { useFeedback } from '../../components/FeedbackProvider';
 
 const TYPE_CONFIG = {
   info:        { icon: Info,          color: 'text-blue-400',   bg: 'bg-blue-500/10',    label: 'Info'          },
@@ -31,6 +32,7 @@ const DEFAULT_FORM: SendNotificationInput = {
 
 export function NotificationsPage() {
   const { user } = useAdminAuth();
+  const { notify } = useFeedback();
   const canDelete = user?.role === 'admin' || user?.role === 'super_admin';
 
   const [notifications, setNotifications] = useState<AdminNotificationItem[]>([]);
@@ -75,7 +77,7 @@ export function NotificationsPage() {
       setNotifications(prev => prev.filter(n => n.id !== id));
       setTotal(prev => prev - 1);
     } catch (err) {
-      alert(firebaseClientErrorToUserMessage(err, 'Impossible de supprimer la notification.'));
+      notify(firebaseClientErrorToUserMessage(err, 'Impossible de supprimer la notification.'), 'error');
     } finally {
       setDeleteId(null);
     }

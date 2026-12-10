@@ -3,8 +3,10 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { useNavigate } from 'react-router';
 import { Calendar, CreditCard, AlertCircle, Check, X, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useFeedback } from '../components/FeedbackProvider';
 
 export function ManageSubscriptions() {
+  const { notify } = useFeedback();
   const navigate = useNavigate();
   const {
     userSubscriptions,
@@ -20,7 +22,7 @@ export function ManageSubscriptions() {
 
   const handleCancelSubscription = async (subscriptionId: string) => {
     if (!cancelReason) {
-      alert('Veuillez indiquer une raison');
+      notify('Veuillez indiquer une raison.', 'error');
       return;
     }
 

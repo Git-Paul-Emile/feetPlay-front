@@ -5,6 +5,7 @@ import AdminAPI, { type AdminEventItem } from '../../services/api/AdminAPI';
 import { firebaseClientErrorToUserMessage } from '../../utils/firebaseUserFacingError';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import { publicSiteUrl } from '../../config/siteMode';
+import { useFeedback } from '../../components/FeedbackProvider';
 
 type MuxResult = Awaited<ReturnType<typeof AdminAPI.createMuxLiveStream>>;
 
@@ -17,6 +18,7 @@ function statusLabel(event: AdminEventItem) {
 export function EventsManagement() {
   const { hasPermission } = useAdminAuth();
   const canEdit = hasPermission('manage_events');
+  const { confirm } = useFeedback();
   const [events, setEvents] = useState<AdminEventItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -59,7 +61,13 @@ export function EventsManagement() {
 
   const disableMux = async (event: AdminEventItem) => {
     if (!event.muxStreamId) return;
-    if (!confirm(`Desactiver le live stream Mux de "${event.title}" ?`)) return;
+    const confirmed = await confirm({
+      title: 'Désactiver le live Mux ?',
+      message: `Le direct de « ${event.title} » sera coupé et la clé de stream ne fonctionnera plus.`,
+      confirmLabel: 'Désactiver',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
     setActionId(event.id);
     try {
       await AdminAPI.disableMuxLiveStream(event.muxStreamId);
@@ -72,7 +80,13 @@ export function EventsManagement() {
   };
 
   const deleteEvent = async (event: AdminEventItem) => {
-    if (!confirm(`Supprimer "${event.title}" ?`)) return;
+    const confirmed = await confirm({
+      title: 'Supprimer cet événement ?',
+      message: `« ${event.title} » sera supprimé définitivement, avec ses billets associés.`,
+      confirmLabel: 'Supprimer',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
     setActionId(event.id);
     try {
       await AdminAPI.deleteEvent(event.id);

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Plus, Pencil, Trash2, Play, Radio, X, Loader2 } from "lucide-react";
 import CreatorAPI, { type CreatorVideo, type CreatorVideoInput } from "../../services/api/CreatorAPI";
+import { useFeedback } from "../../components/FeedbackProvider";
 
 const CATEGORIES = [
   "Musique", "Concert", "Humour", "Culture", "Cinéma", "Festival",
@@ -24,6 +25,7 @@ const emptyForm: CreatorVideoInput = {
 };
 
 export function CreatorVideos() {
+  const { confirm, notify } = useFeedback();
   const [videos, setVideos] = useState<CreatorVideo[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -103,12 +105,18 @@ export function CreatorVideos() {
   }
 
   async function handleDelete(video: CreatorVideo) {
-    if (!window.confirm(`Supprimer « ${video.title} » ?`)) return;
+    const confirmed = await confirm({
+      title: "Supprimer cette vidéo ?",
+      message: `« ${video.title} » sera supprimée définitivement.`,
+      confirmLabel: "Supprimer",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       await CreatorAPI.deleteVideo(video.id);
       setVideos((prev) => prev.filter((v) => v.id !== video.id));
     } catch (err: any) {
-      alert(err.message ?? "Erreur lors de la suppression");
+      notify(err.message ?? "Erreur lors de la suppression", "error");
     }
   }
 
@@ -117,7 +125,7 @@ export function CreatorVideos() {
       const updated = await CreatorAPI.updateVideo(video.id, { isPublished: !video.isPublished });
       setVideos((prev) => prev.map((v) => (v.id === video.id ? updated : v)));
     } catch (err: any) {
-      alert(err.message ?? "Erreur");
+      notify(err.message ?? "Erreur", "error");
     }
   }
 

@@ -10,6 +10,7 @@ import { fetchWithApiFallback } from '../../utils/serviceConfig';
 import { firebaseClientErrorToUserMessage } from '../../utils/firebaseUserFacingError';
 import { ImageUpload } from '../../components/ImageUpload';
 import AdminAPI from '../../services/api/AdminAPI';
+import { useFeedback } from '../../components/FeedbackProvider';
 
 const ADMIN_TOKEN_KEY = 'feetiplay_admin_token';
 const ADMIN_USER_KEY  = 'feetiplay_admin_user';
@@ -33,6 +34,7 @@ interface Toast { type: 'success' | 'error'; message: string }
 
 export function SettingsPage() {
   const { user, hasPermission } = useAdminAuth();
+  const { confirm } = useFeedback();
 
   // Navigation
   const [activeTab, setActiveTab] = useState<'profile' | 'system' | 'backups' | 'monitoring'>('profile');
@@ -183,7 +185,13 @@ export function SettingsPage() {
   };
 
   const handleRestoreBackup = async (id: string, filename: string) => {
-    if (!confirm(`ATTENTION : Restaurer la sauvegarde "${filename}" ? Cette action va écraser les données actuelles de la base de données.`)) return;
+    const confirmed = await confirm({
+      title: 'Restaurer cette sauvegarde ?',
+      message: `La sauvegarde « ${filename} » va écraser les données actuelles de la base de données. Cette action est irréversible.`,
+      confirmLabel: 'Restaurer',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
     setBackupActionId(id);
     try {
       await AdminAPI.restoreBackup(id);

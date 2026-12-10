@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Copy, Check, Loader2, RefreshCw, Radio } from "lucide-react";
 import CreatorAPI, { type CreatorStreamConfig } from "../../services/api/CreatorAPI";
 import { useCreatorAuth } from "../../contexts/CreatorAuthContext";
+import { useFeedback } from "../../components/FeedbackProvider";
 
 const CATEGORIES = [
   "Musique", "Concert", "Humour", "Culture", "Cinéma", "Festival",
@@ -43,6 +44,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
 
 export function CreatorSettings() {
   const { creator, updateProfile } = useCreatorAuth();
+  const { confirm } = useFeedback();
   const [form, setForm] = useState({
     name: "",
     channelName: "",
@@ -109,7 +111,13 @@ export function CreatorSettings() {
   }
 
   async function handleRegenerateKey() {
-    if (!window.confirm("Régénérer la clé de stream ? Vous devrez reconfigurer OBS.")) return;
+    const confirmed = await confirm({
+      title: "Régénérer la clé de stream ?",
+      message: "L'ancienne clé cessera de fonctionner : vous devrez reconfigurer OBS avec la nouvelle.",
+      confirmLabel: "Régénérer",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setRegenerating(true);
     setError(null);
     try {
